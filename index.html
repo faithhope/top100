@@ -31,6 +31,10 @@ h1{font:800 clamp(28px,5vw,44px)/1.05 "Gothic A1","Noto Sans KR",sans-serif;marg
 #acct{margin-left:auto;opacity:1}
 #acct button{min-height:40px;margin-left:6px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.55);background:transparent;color:var(--onpine);font-size:14px;font-weight:700;cursor:pointer}
 #acct button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.lnote{max-width:1240px;margin:10px auto 0;font-size:14px;line-height:1.55;background:rgba(255,255,255,.13);border-radius:10px;padding:8px 12px}
+.lnote a{color:#fff;font-weight:700}
+.lnote button{min-height:36px;margin-left:6px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.55);background:transparent;color:var(--onpine);font-size:14px;font-weight:700;cursor:pointer}
+.lnote input{display:block;width:100%;margin-top:6px;min-height:36px;border-radius:8px;border:0;padding:0 8px;font-size:14px;color:#14201a;background:#fff}
 main{max-width:1240px;margin:0 auto;padding:20px max(3vw,12px) 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
 .mapbox{position:sticky;top:12px;align-self:start;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
 #map{height:min(78vh,760px);background:#dfe9e4}
@@ -100,6 +104,7 @@ li.done .chk span{background:var(--acc);border-color:var(--acc)}
   </div>
   <div class="bar"><i id="bar"></i></div>
   <div class="sub"><span id="remain"></span><span id="sync">이 기기 브라우저에 저장 중 · 아래에서 백업할 수 있어요</span><span id="acct"></span></div>
+  <p class="lnote" id="lnote" role="status" hidden></p>
 </header>
 <main>
   <section class="mapbox" aria-label="지도">
@@ -391,26 +396,37 @@ render();
 <script type="module">
 // Firebase 웹 앱 설정을 붙여넣으면 구글 로그인과 기기 간 기록 동기화가 켜져요. null이면 이 브라우저에만 저장돼요.
 // 예: const FIREBASE_CONFIG={apiKey:"...",authDomain:"....firebaseapp.com",projectId:"...",appId:"..."};
-const FIREBASE_CONFIG={
-  apiKey: "AIzaSyB0YEJVnQn3e2HNyR57wS-ZNCKpFvIGeMg",
-  authDomain: "my-project-myeongsan100.firebaseapp.com",
-  projectId: "my-project-myeongsan100",
-  storageBucket: "my-project-myeongsan100.firebasestorage.app",
-  messagingSenderId: "762094606670",
-  appId: "1:762094606670:web:c31fc8f811be0eaca4261f"
-};
-const acct=document.getElementById("acct"),B=window.BAC;
+const FIREBASE_CONFIG=null;
+const acct=document.getElementById("acct"),note=document.getElementById("lnote"),B=window.BAC;
+// 구글 로그인이 막히거나 꼬이는 브라우저 안내
+const ua=navigator.userAgent;
+const isKakao=/KAKAOTALK/i.test(ua);
+const inApp=isKakao||/NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|; wv\)/i.test(ua);
+const isSamsung=!inApp&&/SamsungBrowser/i.test(ua);
+const isAndroid=/Android/i.test(ua);
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showNote(on){
+  if(!on||!(inApp||isSamsung)){note.hidden=true;return}
+  note.hidden=false;
+  if(isSamsung){note.innerHTML='삼성 인터넷에서 계정을 눌렀을 때 Email/Gmail 선택 창이 뜨면, 뒤로 가서 <b>다른 계정 사용</b>을 눌러 로그인하세요.';return}
+  const url=location.href.split("#")[0];
+  const ext=isKakao?"kakaotalk://web/openExternal?url="+encodeURIComponent(url):(isAndroid?"intent://"+url.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end":"");
+  note.innerHTML=`이 앱 안의 브라우저에서는 구글 로그인이 막혀요. ${ext?`<a href="${escH(ext)}">다른 브라우저로 열기</a>를 누르거나, `:""}주소를 복사해 크롬이나 사파리에서 열어 주세요.<button type="button" id="cpurl">주소 복사</button>`;
+  document.getElementById("cpurl").addEventListener("click",e=>{
+    const b=e.currentTarget,fall=()=>{const i=document.createElement("input");i.readOnly=true;i.value=url;i.setAttribute("aria-label","사이트 주소");b.replaceWith(i);i.focus();i.select()};
+    try{navigator.clipboard.writeText(url).then(()=>{b.textContent="복사했어요"},fall)}catch(_){fall()}
+  });
+}
 if(FIREBASE_CONFIG&&B){
   try{
     const U="https://www.gstatic.com/firebasejs/10.12.2/";
     const [AP,A,F]=await Promise.all([import(U+"firebase-app.js"),import(U+"firebase-auth.js"),import(U+"firebase-firestore.js")]);
     const app=AP.initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);
-    const inKakao=/KAKAOTALK/i.test(navigator.userAgent);
     const OK="내 계정에 저장됨 · 다른 기기에서도 보여요";
     let unsub=null,ref=null;
     const btn=(label,fn,cls)=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cls)b.className=cls;b.addEventListener("click",fn);return b};
     async function login(){
-      if(inKakao){B.status("카카오톡 안에서는 구글 로그인이 막혀요. 오른쪽 아래 메뉴에서 '다른 브라우저로 열기'를 눌러 주세요.");return}
+      if(inApp){showNote(true);B.status("앱 안의 브라우저에서는 로그인할 수 없어요. 아래 안내를 확인하세요.");return}
       const p=new A.GoogleAuthProvider();
       try{await A.signInWithPopup(auth,p)}
       catch(e){
@@ -427,7 +443,8 @@ if(FIREBASE_CONFIG&&B){
     A.onAuthStateChanged(auth,async u=>{
       if(unsub){unsub();unsub=null}
       ref=null;
-      if(!u){acct.replaceChildren(btn("구글로 로그인해 기록 지키기",login,"go"));B.status("이 기기 브라우저에 저장 중 · 로그인하면 다른 기기에서도 보여요");return}
+      if(!u){acct.replaceChildren(btn("구글로 로그인해 기록 지키기",login,"go"));showNote(true);B.status("이 기기 브라우저에 저장 중 · 로그인하면 다른 기기에서도 보여요");return}
+      showNote(false);
       const who=document.createElement("span");who.textContent=u.email||"로그인됨";
       acct.replaceChildren(who,btn("로그아웃",()=>A.signOut(auth)));
       const r=F.doc(db,"users",u.uid);

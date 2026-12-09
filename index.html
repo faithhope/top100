@@ -396,7 +396,14 @@ render();
 <script type="module">
 // Firebase 웹 앱 설정을 붙여넣으면 구글 로그인과 기기 간 기록 동기화가 켜져요. null이면 이 브라우저에만 저장돼요.
 // 예: const FIREBASE_CONFIG={apiKey:"...",authDomain:"....firebaseapp.com",projectId:"...",appId:"..."};
-const FIREBASE_CONFIG=null;
+const FIREBASE_CONFIG={
+  apiKey: "AIzaSyB0YEJVnQn3e2HNyR57wS-ZNCKpFvIGeMg",
+  authDomain: "my-project-myeongsan100.firebaseapp.com",
+  projectId: "my-project-myeongsan100",
+  storageBucket: "my-project-myeongsan100.firebasestorage.app",
+  messagingSenderId: "762094606670",
+  appId: "1:762094606670:web:c31fc8f811be0eaca4261f"
+};
 const acct=document.getElementById("acct"),note=document.getElementById("lnote"),B=window.BAC;
 // 구글 로그인이 막히거나 꼬이는 브라우저 안내
 const ua=navigator.userAgent;

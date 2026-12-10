@@ -403,7 +403,7 @@ function render(){
   $("shown").textContent=`${rows.length}곳 표시 중`;
   $("colhead").textContent=here?"거리 · 높이":"높이";
   const far=i=>here?`${Math.round(km(i)).toLocaleString()}km · `:"";
-  $("list").innerHTML=rows.length?rows.map(([m,i])=>`<li class="${isDone(m)?"done":""}${i===sel?" sel":""}"><button class="chk" data-t="${i}" aria-label="${esc(m[0])} 완등 ${isDone(m)?"취소":"표시"}"><span>${isDone(m)?"✓":""}</span></button><button class="row" data-i="${i}"><span class="nm"><span class="no">${i+1}</span><span><b>${esc(m[0])}</b> ${isDone(m)&&done[m[0]]?`<span class="d">${esc(done[m[0]])}</span>`:""}<small class="addr">${esc(m[3])}${certTag(m)}</small></span></span><em>${far(i)}${m[2].toLocaleString()}m</em></button></li>`).join(""):`<li><p class="empty" style="padding:14px 4px">조건에 맞는 산이 없어요.</p></li>`;
+  $("list").innerHTML=rows.length?rows.map(([m,i])=>`<li class="${isDone(m)?"done":""}${i===sel?" sel":""}"><button class="chk" data-t="${i}" aria-label="${esc(m[0])} 완등 ${isDone(m)?"취소":"표시"}"><span>${isDone(m)?"?":""}</span></button><button class="row" data-i="${i}"><span class="nm"><span class="no">${i+1}</span><span><b>${esc(m[0])}</b> ${isDone(m)&&done[m[0]]?`<span class="d">${esc(done[m[0]])}</span>`:""}<small class="addr">${esc(m[3])}</small></span></span><em>${far(i)}${m[2].toLocaleString()}m</em></button></li>`).join(""):`<li><p class="empty" style="padding:14px 4px">조건에 맞는 산이 없어요.</p></li>`;
   const d=$("detail");
   if(sel<0){d.innerHTML=`<p class="empty">지도의 핀이나 아래 목록에서 산을 고르세요.</p>`;return}
   const m=M[sel],dn=isDone(m),x=meta[m[0]]||{},P=window.BAC.photo;

@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /* VOICE: 산행 수첩처럼 담백하고 실용적으로, 들고 다니며 쓰는 도구
-   IDEA: 실제 등산 지형도 위에 완등 도장을 찍어 가는 지도
+   IDEA: 실제 등산 지형도 위에 완등 도장을 찍어 가는 지도, 도장 자리에 내 인증사진
    PICTURE: 지형도 위 100개 핀, 완등하면 주황 도장으로 채워짐
    COLOUR and TYPE: 깊은 소나무색 밴드, 흰 바탕, 주황 도장 / Gothic A1 800 + Noto Sans KR
    LAYOUT: 상단 진행률 띠, 아래 지도와 목록 2단, 820px 아래에서는 세로로 쌓임 */
@@ -54,7 +54,7 @@ main{max-width:1240px;margin:0 auto;padding:20px max(3vw,12px) 40px;display:grid
 .legend .btn{margin-left:auto}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
-input[type=search],select,input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
+input[type=search],input[type=text],select,input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
 input[type=search]{flex:1 1 180px}
 textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:14px}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -65,13 +65,26 @@ textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:1
 .card h2{font:800 26px/1.1 "Gothic A1",sans-serif;margin:0 0 6px}
 .card h3{font:700 17px/1.3 "Noto Sans KR",sans-serif;margin:0 0 8px}
 .meta{color:var(--mute);font-size:15px;margin:0 0 12px}
+.cert{background:var(--accsoft);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.cert small{display:block;font-size:13px;color:var(--mute)}
+.cert b{font-size:19px;line-height:1.3}
+.cert p{margin:4px 0 0;font-size:14px;line-height:1.5}
+.addr .ct{color:var(--acc);font-weight:500}
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.ph{width:112px;height:112px;border-radius:14px;overflow:hidden;border:0;padding:0;background:none;display:block}
+button.ph{cursor:zoom-in}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.empty{display:grid;place-items:center;text-align:center;border:2px dashed rgba(255,90,31,.55);color:var(--mute);font-size:13px;line-height:1.3;transform:rotate(-3deg)}
+.extra{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:grid;gap:10px}
+.fl{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.fl input{color:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--pine);background:var(--pine);color:var(--onpine);cursor:pointer;font-weight:700}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--pine);background:var(--pine);color:var(--onpine);cursor:pointer;font-weight:700;font-size:16px}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.undo{background:var(--accsoft);color:var(--ink);border-color:var(--acc)}
 .btn:disabled{opacity:.6;cursor:wait}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
-label.btn{display:inline-flex;align-items:center}
+label.btn{display:inline-flex;align-items:center;position:relative}
 label.btn input{position:absolute;width:1px;height:1px;opacity:0}
 .empty{color:var(--mute);margin:0}
 .listhead{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin:4px 2px 6px}
@@ -91,8 +104,13 @@ li.done .chk span{background:var(--acc);border-color:var(--acc)}
 .nm{display:flex;align-items:baseline}
 .addr{display:block;font-size:13px;line-height:1.35;color:var(--mute);margin-top:1px}
 .note{font-size:13px;color:var(--mute);margin:14px 0 0}
-.msg{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1.4em}
+.msg{font-size:14px;color:var(--mute);margin:0;min-height:1.4em}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.9);display:grid;place-items:center;z-index:2000;padding:16px}
+.viewer[hidden]{display:none}
+.viewer img{max-width:100%;max-height:86vh;border-radius:10px}
+.viewer .btn{position:absolute;top:14px;right:14px;background:#fff;color:#14201a;border-color:#fff}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0}#map{height:min(65vh,520px)}}
+@media(max-width:600px){.ph{width:88px;height:88px}.card h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -123,20 +141,21 @@ li.done .chk span{background:var(--acc);border-color:var(--acc)}
     <div class="card" id="detail"><p class="empty">지도의 핀이나 아래 목록에서 산을 고르세요.</p></div>
     <div class="listhead"><span id="shown"></span><span id="colhead">높이</span></div>
     <ul id="list"></ul>
-    <p class="note">BAC 명산100 기준 100곳을 정리한 비공식 지도예요. 대부분의 핀은 정상 부근의 대략적인 좌표라서 실제 인증지점과 조금 다를 수 있어요.</p>
+    <p class="note">BAC 명산100 기준 100곳을 정리한 비공식 지도예요. 대부분의 핀은 정상 부근의 대략적인 좌표라서 실제 인증지점과 조금 다를 수 있어요. 인증 위치 안내는 공개된 목록을 참고한 것이라 바뀌었을 수 있으니 BAC 공식 앱에서 최종 확인하세요. 위치 정보가 있는 인증사진을 올리면 내 지도에서는 그 위치로 핀이 옮겨져요.</p>
     <div class="card" style="margin-top:18px">
       <h3>기록 백업과 옮기기</h3>
-      <p class="meta">기록은 이 브라우저에만 저장돼요. 기기를 바꾸기 전에 파일로 내보내 두세요. 이전 버전에서 복사한 기록도 아래에 붙여넣어 가져올 수 있어요.</p>
+      <p class="meta">완등 날짜는 파일로 내보낼 수 있어요. 인증사진은 로그인한 계정에 저장돼요. 이전 버전에서 복사한 기록도 아래에 붙여넣어 가져올 수 있어요.</p>
       <div class="acts">
         <button class="btn" id="exp">파일로 내보내기</button>
         <label class="btn ghost">파일에서 가져오기<input type="file" id="imp" accept=".json,application/json"></label>
       </div>
       <textarea id="paste" placeholder='복사한 기록을 여기에 붙여넣으세요. 예: {"관악산":"2026-05-03"}' aria-label="기록 붙여넣기" style="margin-top:12px"></textarea>
       <div class="acts" style="margin-top:8px"><button class="btn ghost" id="pasteGo">붙여넣은 기록 가져오기</button></div>
-      <p class="msg" id="bmsg" role="status"></p>
+      <p class="msg" id="bmsg" role="status" style="margin-top:8px"></p>
     </div>
   </section>
 </main>
+<div class="viewer" id="viewer" hidden role="dialog" aria-label="인증사진"><button class="btn" id="vclose">닫기</button><img id="vimg" alt=""></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -247,28 +266,69 @@ const M=[
 ];
 const RG={서울:"수도권",경기:"수도권",인천:"수도권",강원:"강원",충남:"충청",충북:"충청",전북:"전라",전남:"전라",광주:"전라",경남:"경상",경북:"경상",울산:"경상",대구:"경상",제주:"제주"};
 const REGS=["전체","수도권","강원","충청","전라","경상","제주"];
+// 봉우리가 여러 개이거나 헷갈리기 쉬운 산의 인증 참고 (2018년 공개 목록 등 참고, 최종 확인은 BAC 공식 앱)
+const NOTE={
+"가야산(경상)":"정상석은 상왕봉(우두봉)에 있어요. 조금 더 높은 칠불봉과 헷갈리지 마세요.",
+"계룡산":"최고봉 천황봉은 출입 통제 구역이라 관음봉에서 인증해요.",
+"덕룡산":"동봉과 서봉 중 한 곳에서 인증한다는 목록도 있어요.",
+"마이산(진안)":"목록에 따라 암마이봉(겨울철 통제 시 비룡대)으로 안내되기도 해요.",
+"무등산":"서석대 또는 개방된 인왕봉 정상석에서 인증해요.",
+"북한산":"정상석에 앉거나 밟고 찍으면 인증이 거부될 수 있어요.",
+"오봉산(춘천)":"다섯 봉우리 중 5봉(정상)에서 인증해요.",
+"운악산":"만경대 일대의 동봉과 서봉 중 한 곳에서 인증한다는 목록도 있어요.",
+"재약산":"이웃한 천황산 정상석은 인증 지점이 아니에요. 수미봉에서 인증하세요.",
+"주흘산":"영봉과 주봉 중 한 곳에서 인증한다는 목록도 있어요.",
+"천성산":"1봉(원효봉)과 2봉 중 한 곳에서 인증한다는 목록도 있어요.",
+"태백산":"천제단 외에 장군봉, 정상석에서도 인증한다는 목록도 있어요.",
+"팔봉산(홍천)":"여덟 봉우리 중 2봉에서 인증해요.",
+"화악산(가평)":"최고봉 신선봉은 군사시설이라 중봉에서 인증해요.",
+"황석산(함양)":"정상석에 앉거나 밟고 찍으면 인증이 거부될 수 있어요."
+};
+const certTag=m=>/^정상/.test(m[1])?"":` · <span class="ct">인증 ${esc(m[1])}</span>`;
 M.forEach(m=>{m.reg=RG[m[3].split(" ")[0]]||"기타"});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const okDate=v=>typeof v==="string"&&(v===""||/^\d{4}-\d{2}-\d{2}$/.test(v));
-const clean=o=>{const r={};if(o&&typeof o==="object")for(const m of M)if(Object.prototype.hasOwnProperty.call(o,m[0])&&okDate(o[m[0]]))r[m[0]]=o[m[0]];return r};
-const LS="bac100-done";
-let done={};try{done=clean(JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
-let sel=-1,filt="all",reg="전체",q="",sort="no",here=null,me=null;
-const isDone=m=>Object.prototype.hasOwnProperty.call(done,m[0]);
+const okNum=(v,a,b)=>typeof v==="number"&&isFinite(v)&&v>=a&&v<=b;
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const clean=o=>{const r={};if(o&&typeof o==="object")for(const m of M)if(own(o,m[0])&&okDate(o[m[0]]))r[m[0]]=o[m[0]];return r};
+const cleanMeta=o=>{const r={};if(o&&typeof o==="object")for(const m of M){
+  const v=own(o,m[0])?o[m[0]]:null;if(!v||typeof v!=="object")continue;const x={};
+  if(typeof v.stone==="string"&&v.stone.trim())x.stone=v.stone.trim().slice(0,40);
+  if(okNum(v.lat,33,39)&&okNum(v.lon,124,132)){x.lat=v.lat;x.lon=v.lon}
+  if(v.photo===true)x.photo=true;
+  if(Object.keys(x).length)r[m[0]]=x}return r};
+const okImg=u=>typeof u==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u);
+const LS="bac100-done",LSM="bac100-meta";
+let done={},meta={};
+try{done=clean(JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
+try{meta=cleanMeta(JSON.parse(localStorage.getItem(LSM)||"{}"))}catch(e){}
+let sel=-1,filt="all",reg="전체",q="",sort="no",here=null,me=null,phmsg="";
+const photos={};
+const isDone=m=>own(done,m[0]);
 const match=m=>(filt==="all"||(filt==="done")===isDone(m))&&(reg==="전체"||m.reg===reg)&&(!q||(m[0]+m[1]+m[3]).includes(q)||String(M.indexOf(m)+1)===q);
+const pos=i=>{const x=meta[M[i][0]];return x&&x.lat!=null?[x.lat,x.lon]:[M[i][4],M[i][5]]};
 function save(){
   try{localStorage.setItem(LS,JSON.stringify(done));$("sync").textContent="이 기기 브라우저에 저장됨 · 아래에서 백업할 수 있어요"}catch(e){$("sync").textContent="저장하지 못했어요. 브라우저 설정을 확인하세요"}
   if(window.BAC.onChange)window.BAC.onChange({...done});
 }
+function saveMeta(){
+  try{localStorage.setItem(LSM,JSON.stringify(meta))}catch(e){}
+  if(window.BAC.onMeta)window.BAC.onMeta(JSON.parse(JSON.stringify(meta)));
+}
 // 로그인 동기화 스크립트와 주고받는 통로
-window.BAC={get:()=>({...done}),set:o=>{done=clean(o);try{localStorage.setItem(LS,JSON.stringify(done))}catch(e){}render()},status:t=>{$("sync").textContent=t},clean,onChange:null};
+window.BAC={
+  get:()=>({...done}),getMeta:()=>JSON.parse(JSON.stringify(meta)),clean,cleanMeta,okImg,
+  setAll:(d,mt)=>{done=clean(d);meta=cleanMeta(mt);try{localStorage.setItem(LS,JSON.stringify(done));localStorage.setItem(LSM,JSON.stringify(meta))}catch(e){}movePins();render()},
+  status:t=>{$("sync").textContent=t},refresh:()=>render(),
+  onChange:null,onMeta:null,photo:null
+};
 // 브라우저가 이 사이트의 저장 데이터를 함부로 지우지 않도록 요청
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 const rad=d=>d*Math.PI/180;
 const dist=(a,b,c,d)=>{const x=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(x))};
-const km=m=>here?dist(here[0],here[1],m[4],m[5]):0;
+const km=i=>{if(!here)return 0;const p=pos(i);return dist(here[0],here[1],p[0],p[1])};
 
 // 지도
 const hasL=typeof window.L!=="undefined";
@@ -287,7 +347,7 @@ if(hasL){
   L.control.layers(bases,null,{position:"topright"}).addTo(map);
   L.control.scale({imperial:false}).addTo(map);
   mk=M.map((m,i)=>{
-    const c=L.circleMarker([m[4],m[5]],{radius:7,weight:2,fillOpacity:1,className:"pin"}).addTo(map);
+    const c=L.circleMarker(pos(i),{radius:7,weight:2,fillOpacity:1,className:"pin"}).addTo(map);
     c.on("click",()=>pick(i,false));
     return c;
   });
@@ -295,6 +355,7 @@ if(hasL){
 }else{
   $("map").innerHTML='<p class="mapmsg">지도를 불러오지 못했어요. 인터넷 연결을 확인하세요. 목록과 완등 기록은 그대로 쓸 수 있어요.</p>';
 }
+function movePins(){if(hasL)mk.forEach((c,i)=>c.setLatLng(pos(i)))}
 function paint(){
   if(!hasL)return;
   const big=map.getZoom()>=10;
@@ -312,8 +373,23 @@ function paint(){
 function view(){
   if(!hasL)return;
   if(reg==="전체"){map.setView([36.2,127.8],7);return}
-  const pts=M.filter(m=>m.reg===reg).map(m=>[m[4],m[5]]);
+  const pts=M.map((m,i)=>[m,i]).filter(([m])=>m.reg===reg).map(([,i])=>pos(i));
   if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:11});
+}
+function photoBox(m,dn){
+  const x=meta[m[0]]||{},P=window.BAC.photo;
+  if(x.photo&&P){
+    const v=photos[m[0]];
+    if(v===undefined){
+      photos[m[0]]="loading";
+      P.load(m[0]).then(u=>{photos[m[0]]=okImg(u)?u:null;if(sel>=0&&M[sel][0]===m[0])render()},()=>{photos[m[0]]=null;if(sel>=0&&M[sel][0]===m[0])render()});
+    }
+    if(okImg(v))return `<button class="ph" id="phv" aria-label="${esc(m[0])} 인증사진 크게 보기"><img src="${v}" alt="${esc(m[0])} 인증사진"></button>`;
+    if(v==="loading"||v===undefined)return `<div class="ph empty">사진 불러오는 중</div>`;
+    return `<div class="ph empty">사진을 불러오지 못했어요</div>`;
+  }
+  if(x.photo)return `<div class="ph empty">로그인하면 사진이 보여요</div>`;
+  return `<div class="ph empty">${dn?"인증사진<br>자리":"도장<br>자리"}</div>`;
 }
 function render(){
   const n=M.filter(isDone).length;
@@ -322,29 +398,118 @@ function render(){
   $("remain").textContent=n===M.length?"모두 완등했어요!":`남은 산 ${M.length-n}곳`;
   paint();
   let rows=M.map((m,i)=>[m,i]).filter(([m])=>match(m));
-  if(sort==="near"&&here)rows.sort((a,b)=>km(a[0])-km(b[0]));
+  if(sort==="near"&&here)rows.sort((a,b)=>km(a[1])-km(b[1]));
   else if(sort==="high")rows.sort((a,b)=>b[0][2]-a[0][2]);
   $("shown").textContent=`${rows.length}곳 표시 중`;
   $("colhead").textContent=here?"거리 · 높이":"높이";
-  const far=m=>here?`${Math.round(km(m)).toLocaleString()}km · `:"";
-  $("list").innerHTML=rows.length?rows.map(([m,i])=>`<li class="${isDone(m)?"done":""}${i===sel?" sel":""}"><button class="chk" data-t="${i}" aria-label="${esc(m[0])} 완등 ${isDone(m)?"취소":"표시"}"><span>${isDone(m)?"✓":""}</span></button><button class="row" data-i="${i}"><span class="nm"><span class="no">${i+1}</span><span><b>${esc(m[0])}</b> ${isDone(m)&&done[m[0]]?`<span class="d">${esc(done[m[0]])}</span>`:""}<small class="addr">${esc(m[3])}</small></span></span><em>${far(m)}${m[2].toLocaleString()}m</em></button></li>`).join(""):`<li><p class="empty" style="padding:14px 4px">조건에 맞는 산이 없어요.</p></li>`;
+  const far=i=>here?`${Math.round(km(i)).toLocaleString()}km · `:"";
+  $("list").innerHTML=rows.length?rows.map(([m,i])=>`<li class="${isDone(m)?"done":""}${i===sel?" sel":""}"><button class="chk" data-t="${i}" aria-label="${esc(m[0])} 완등 ${isDone(m)?"취소":"표시"}"><span>${isDone(m)?"✓":""}</span></button><button class="row" data-i="${i}"><span class="nm"><span class="no">${i+1}</span><span><b>${esc(m[0])}</b> ${isDone(m)&&done[m[0]]?`<span class="d">${esc(done[m[0]])}</span>`:""}<small class="addr">${esc(m[3])}${certTag(m)}</small></span></span><em>${far(i)}${m[2].toLocaleString()}m</em></button></li>`).join(""):`<li><p class="empty" style="padding:14px 4px">조건에 맞는 산이 없어요.</p></li>`;
   const d=$("detail");
   if(sel<0){d.innerHTML=`<p class="empty">지도의 핀이나 아래 목록에서 산을 고르세요.</p>`;return}
-  const m=M[sel],dn=isDone(m);
-  d.innerHTML=`<h2><span class="no big">${sel+1}</span>${esc(m[0])}</h2><p class="meta">인증지점 ${esc(m[1])} · ${m[2].toLocaleString()}m${here?` · 여기서 직선 ${Math.round(km(m)).toLocaleString()}km`:""}<br>${esc(m[3])}</p>
+  const m=M[sel],dn=isDone(m),x=meta[m[0]]||{},P=window.BAC.photo;
+  d.innerHTML=`<div class="dhead"><div><h2><span class="no big">${sel+1}</span>${esc(m[0])}</h2><p class="meta">${m[2].toLocaleString()}m${here?`<br>여기서 직선 ${Math.round(km(sel)).toLocaleString()}km`:""}<br>${esc(m[3])}${x.lat!=null?"<br>핀: 내 인증사진 위치":""}</p></div>${photoBox(m,dn)}</div>
+  <div class="cert"><small>어디서 인증하나요?</small><b>${esc(m[1])}</b>${NOTE[m[0]]?`<p>${esc(NOTE[m[0]])}</p>`:""}</div>
   <div class="acts"><input type="date" id="dt" aria-label="완등 날짜" value="${esc(dn?done[m[0]]:today())}">
   <button class="btn${dn?" undo":""}" id="tg">${dn?"완등 취소":"완등 표시"}</button>
-  <a class="btn ghost" href="https://map.naver.com/p/search/${encodeURIComponent(m[0].replace(/\(.*\)/,"")+" "+m[1].split(" ")[0])}" target="_blank" rel="noopener">네이버 지도</a></div>`;
+  <a class="btn ghost" href="https://map.naver.com/p/search/${encodeURIComponent(m[0].replace(/\(.*\)/,"")+" "+m[1].split(" ")[0])}" target="_blank" rel="noopener">네이버 지도</a></div>
+  ${dn?`<div class="extra">
+    ${P?`<div class="acts"><label class="btn ghost">${x.photo?"사진 바꾸기":"인증사진 올리기"}<input type="file" id="phf" accept="image/*"></label>${x.photo?`<button class="btn ghost" id="phdel">사진 삭제</button>`:""}${x.lat!=null?`<button class="btn ghost" id="pinreset">핀 원래 위치로</button>`:""}</div>`:`<p class="msg">로그인하면 인증사진을 올릴 수 있어요.</p>`}
+    <p class="msg" role="status">${esc(phmsg)}</p>
+  </div>`:""}`;
 }
 function toggle(i,date){const m=M[i];if(isDone(m))delete done[m[0]];else done[m[0]]=date||today();save();render()}
 function pick(i,zoom){
+  if(i!==sel)phmsg="";
   sel=i;
-  if(hasL){const ll=[M[i][4],M[i][5]];
+  if(hasL){const ll=pos(i);
     if(zoom)map.setView(ll,Math.max(map.getZoom(),11));
     else if(!map.getBounds().contains(ll))map.panTo(ll);}
   render();
   if(window.innerWidth<=820)$("detail").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
+// 사진: GPS 읽기, 줄이기, 저장
+function exifGps(buf){
+  try{
+    const v=new DataView(buf);if(v.byteLength<4||v.getUint16(0)!==0xFFD8)return null;
+    let o=2;
+    while(o+4<=v.byteLength){
+      const mark=v.getUint16(o);if((mark&0xFF00)!==0xFF00)return null;
+      const len=v.getUint16(o+2);
+      if(mark===0xFFE1&&o+10<v.byteLength&&v.getUint32(o+4)===0x45786966){
+        const t=o+10,le=v.getUint16(t)===0x4949;
+        const u16=p=>v.getUint16(t+p,le),u32=p=>v.getUint32(t+p,le);
+        const ifd=p=>{const n=u16(p),r={};for(let k=0;k<n;k++){const e=p+2+k*12;r[u16(e)]={type:u16(e+2),count:u32(e+4),off:e+8}}return r};
+        const g=ifd(u32(4))[0x8825];if(!g)return null;
+        const gi=ifd(u32(g.off));
+        const rat=en=>{if(!en||en.type!==5||en.count<3)return null;const p=u32(en.off);let s=0;for(let k=0;k<3;k++){const a=u32(p+k*8),b=u32(p+k*8+4);if(!b)return null;s+=a/b/Math.pow(60,k)}return s};
+        const ref=en=>en?String.fromCharCode(v.getUint8(t+en.off)):"";
+        let la=rat(gi[2]),lo=rat(gi[4]);
+        if(la==null||lo==null||(!la&&!lo))return null;
+        if(ref(gi[1])==="S")la=-la;if(ref(gi[3])==="W")lo=-lo;
+        return [la,lo];
+      }
+      if(mark===0xFFDA)return null;
+      o+=2+len;
+    }
+  }catch(e){}
+  return null;
+}
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      try{
+        const w=im.naturalWidth,h=im.naturalHeight;
+        const out=(max,qq)=>{const s=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",qq)};
+        let d=out(1000,.72);if(d.length>260000)d=out(800,.6);if(d.length>450000)d=out(640,.5);
+        URL.revokeObjectURL(u);res(d);
+      }catch(e){URL.revokeObjectURL(u);rej(e)}
+    };
+    im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("decode"))};
+    im.src=u;
+  });
+}
+async function addPhoto(file){
+  const P=window.BAC.photo;if(!P||!file||sel<0)return;
+  const i=sel,m=M[i],name=m[0];
+  phmsg="사진 줄이는 중…";render();
+  let img,gps=null;
+  try{gps=exifGps(await file.arrayBuffer());img=await shrink(file)}
+  catch(e){phmsg="이 사진은 열 수 없어요. 갤러리에서 JPG 사진을 골라 주세요.";render();return}
+  try{
+    phmsg="저장 중…";render();
+    await P.save(name,img);
+    photos[name]=img;
+    const x={...(meta[name]||{}),photo:true};
+    let note="인증사진을 저장했어요.";
+    if(gps){
+      const dd=dist(gps[0],gps[1],m[4],m[5]);
+      if(dd<=5){x.lat=+gps[0].toFixed(6);x.lon=+gps[1].toFixed(6);note+=" 사진을 찍은 위치로 핀을 옮겼어요."}
+      else note+=` 사진 위치가 이 산에서 ${Math.round(dd)}km 떨어져 있어 핀은 그대로 뒀어요.`;
+    }
+    meta[name]=x;saveMeta();movePins();phmsg=note;render();
+  }catch(e){phmsg="사진을 저장하지 못했어요. 로그인 상태와 인터넷 연결을 확인하세요.";render()}
+}
+async function delPhoto(){
+  const P=window.BAC.photo;if(!P||sel<0)return;
+  const name=M[sel][0];
+  try{await P.remove(name)}catch(e){phmsg="사진을 지우지 못했어요.";render();return}
+  delete photos[name];
+  const x={...(meta[name]||{})};delete x.photo;
+  if(Object.keys(x).length)meta[name]=x;else delete meta[name];
+  phmsg="사진을 지웠어요.";saveMeta();render();
+}
+function resetPin(){
+  if(sel<0)return;const name=M[sel][0],x={...(meta[name]||{})};delete x.lat;delete x.lon;
+  if(Object.keys(x).length)meta[name]=x;else delete meta[name];
+  phmsg="핀을 원래 위치로 되돌렸어요.";saveMeta();movePins();render();
+}
+// 사진 크게 보기
+function openViewer(){const name=M[sel][0],u=photos[name];if(!okImg(u))return;$("vimg").src=u;$("vimg").alt=name+" 인증사진";$("viewer").hidden=false;$("vclose").focus()}
+function closeViewer(){$("viewer").hidden=true;$("vimg").removeAttribute("src")}
+$("vclose").addEventListener("click",closeViewer);
+$("viewer").addEventListener("click",e=>{if(e.target.id==="viewer")closeViewer()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("viewer").hidden)closeViewer()});
 // 내 위치
 function locate(){
   const b=$("loc");
@@ -367,13 +532,16 @@ function locate(){
 function bmsg(t){$("bmsg").textContent=t}
 function importText(t){
   let o;try{o=JSON.parse(t)}catch(e){bmsg("기록 형식이 올바르지 않아요. 복사한 내용을 그대로 붙여넣었는지 확인하세요.");return}
-  if(o&&o.done&&typeof o.done==="object")o=o.done;
-  const add=clean(o),n=Object.keys(add).length;
-  if(!n){bmsg("가져올 수 있는 완등 기록이 없어요.");return}
-  done={...done,...add};save();render();bmsg(`${n}곳의 완등 기록을 가져왔어요.`);
+  let mt={};
+  if(o&&o.done&&typeof o.done==="object"){mt=o.meta||{};o=o.done}
+  const add=clean(o),addM=cleanMeta(mt),n=Object.keys(add).length;
+  if(!n&&!Object.keys(addM).length){bmsg("가져올 수 있는 완등 기록이 없어요.");return}
+  done={...done,...add};
+  for(const k of Object.keys(addM)){const keep=meta[k]&&meta[k].photo;meta[k]={...addM[k]};if(keep)meta[k].photo=true;else delete meta[k].photo;if(!Object.keys(meta[k]).length)delete meta[k]}
+  save();saveMeta();movePins();render();bmsg(`${n}곳의 완등 기록을 가져왔어요.`);
 }
 $("exp").addEventListener("click",()=>{
-  const blob=new Blob([JSON.stringify({app:"명산100 완등 지도",exported:today(),done},null,1)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({app:"명산100 완등 지도",exported:today(),done,meta},null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`명산100-완등기록-${today()}.json`;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   bmsg("기록 파일을 내려받았어요. 안전한 곳에 보관하세요.");
@@ -383,8 +551,17 @@ $("pasteGo").addEventListener("click",()=>{const t=$("paste").value.trim();if(!t
 // 이벤트
 $("loc").addEventListener("click",locate);
 $("list").addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){toggle(+t.dataset.t);return}const r=e.target.closest("[data-i]");if(r)pick(+r.dataset.i,true)});
-$("detail").addEventListener("click",e=>{if(e.target.id==="tg")toggle(sel,$("dt").value)});
-$("detail").addEventListener("change",e=>{if(e.target.id==="dt"&&sel>=0&&isDone(M[sel])&&okDate(e.target.value)){done[M[sel][0]]=e.target.value;save();render()}});
+$("detail").addEventListener("click",e=>{
+  const id=e.target.closest("[id]")&&e.target.closest("[id]").id;
+  if(id==="tg")toggle(sel,$("dt").value);
+  else if(id==="phv")openViewer();
+  else if(id==="phdel")delPhoto();
+  else if(id==="pinreset")resetPin();
+});
+$("detail").addEventListener("change",e=>{
+  if(e.target.id==="dt"&&sel>=0&&isDone(M[sel])&&okDate(e.target.value)){done[M[sel][0]]=e.target.value;save();render()}
+  else if(e.target.id==="phf"){const f=e.target.files&&e.target.files[0];e.target.value="";addPhoto(f)}
+});
 $("q").addEventListener("input",e=>{q=e.target.value.trim();render()});
 $("reg").innerHTML=REGS.map(r=>`<option>${r}</option>`).join("");
 $("reg").addEventListener("change",e=>{reg=e.target.value;view();render()});
@@ -394,7 +571,7 @@ render();
 }
 </script>
 <script type="module">
-// Firebase 웹 앱 설정을 붙여넣으면 구글 로그인과 기기 간 기록 동기화가 켜져요. null이면 이 브라우저에만 저장돼요.
+// Firebase 웹 앱 설정을 붙여넣으면 구글 로그인, 기기 간 기록 동기화, 인증사진 저장이 켜져요. null이면 이 브라우저에만 저장돼요.
 // 예: const FIREBASE_CONFIG={apiKey:"...",authDomain:"....firebaseapp.com",projectId:"...",appId:"..."};
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyB0YEJVnQn3e2HNyR57wS-ZNCKpFvIGeMg",
@@ -433,7 +610,7 @@ if(FIREBASE_CONFIG&&B){
     let unsub=null,ref=null;
     const btn=(label,fn,cls)=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cls)b.className=cls;b.addEventListener("click",fn);return b};
     async function login(){
-      if(inApp){showNote(true);B.status("앱 안의 브라우저에서는 로그인할 수 없어요. 아래 안내를 확인하세요.");return}
+      if(inApp){showNote(true);B.status("앱 안의 브라우저에서는 로그인할 수 없어요. 위 안내를 확인하세요.");return}
       const p=new A.GoogleAuthProvider();
       try{await A.signInWithPopup(auth,p)}
       catch(e){
@@ -442,27 +619,38 @@ if(FIREBASE_CONFIG&&B){
         else if(c!=="auth/popup-closed-by-user"&&c!=="auth/cancelled-popup-request")B.status("로그인하지 못했어요. 잠시 후 다시 시도하세요.");
       }
     }
-    B.onChange=d=>{
+    const write=(data,fields)=>{
       if(!ref)return;
       B.status("계정에 저장 중…");
-      F.setDoc(ref,{done:d,updated:F.serverTimestamp()}).then(()=>B.status(OK),()=>B.status("계정에 저장하지 못했어요. 이 기기에는 저장됨"));
+      F.setDoc(ref,{...data,updated:F.serverTimestamp()},{mergeFields:[...fields,"updated"]}).then(()=>B.status(OK),()=>B.status("계정에 저장하지 못했어요. 이 기기에는 저장됨"));
     };
+    B.onChange=d=>write({done:d},["done"]);
+    B.onMeta=m=>write({meta:m},["meta"]);
     A.onAuthStateChanged(auth,async u=>{
       if(unsub){unsub();unsub=null}
-      ref=null;
-      if(!u){acct.replaceChildren(btn("구글로 로그인해 기록 지키기",login,"go"));showNote(true);B.status("이 기기 브라우저에 저장 중 · 로그인하면 다른 기기에서도 보여요");return}
+      ref=null;B.photo=null;
+      if(!u){acct.replaceChildren(btn("구글로 로그인해 기록 지키기",login,"go"));showNote(true);B.status("이 기기 브라우저에 저장 중 · 로그인하면 다른 기기에서도 보여요");B.refresh();return}
       showNote(false);
       const who=document.createElement("span");who.textContent=u.email||"로그인됨";
       acct.replaceChildren(who,btn("로그아웃",()=>A.signOut(auth)));
       const r=F.doc(db,"users",u.uid);
       try{
         B.status("계정 기록과 맞추는 중…");
-        const snap=await F.getDoc(r);
-        const server=B.clean(snap.exists()?snap.data().done:{});
-        const merged={...B.get(),...server};
-        if(Object.keys(merged).some(k=>server[k]!==merged[k]))await F.setDoc(r,{done:merged,updated:F.serverTimestamp()});
-        ref=r;B.set(merged);B.status(OK);
-        unsub=F.onSnapshot(r,s=>{if(s.exists())B.set(B.clean(s.data().done))},()=>B.status("동기화가 끊겼어요. 이 기기에는 저장 중"));
+        const snap=await F.getDoc(r),sd=snap.exists()?snap.data():{};
+        const sDone=B.clean(sd.done),sMeta=B.cleanMeta(sd.meta);
+        const mDone={...B.get(),...sDone},lMeta=B.getMeta(),mMeta={...lMeta,...sMeta};
+        const needDone=Object.keys(mDone).some(k=>sDone[k]!==mDone[k]);
+        const needMeta=Object.keys(mMeta).some(k=>JSON.stringify(sMeta[k])!==JSON.stringify(mMeta[k]));
+        if(needDone||needMeta)await F.setDoc(r,{done:mDone,meta:mMeta,updated:F.serverTimestamp()},{mergeFields:["done","meta","updated"]});
+        ref=r;
+        const pref=n=>F.doc(db,"users",u.uid,"photos",n);
+        B.photo={
+          load:n=>F.getDoc(pref(n)).then(s=>s.exists()?s.data().img:null),
+          save:(n,img)=>F.setDoc(pref(n),{img,updated:F.serverTimestamp()}),
+          remove:n=>F.deleteDoc(pref(n))
+        };
+        B.setAll(mDone,mMeta);B.status(OK);
+        unsub=F.onSnapshot(r,s=>{if(s.exists()){const x=s.data();B.setAll(x.done,x.meta)}},()=>B.status("동기화가 끊겼어요. 이 기기에는 저장 중"));
       }catch(e){B.status("계정 기록을 불러오지 못했어요. 이 기기에는 저장 중")}
     });
   }catch(e){acct.textContent="";B.status("로그인 기능을 불러오지 못했어요. 이 기기에는 저장 중")}

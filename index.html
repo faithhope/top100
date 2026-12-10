@@ -70,6 +70,8 @@ textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:1
 .cert b{font-size:19px;line-height:1.3}
 .cert p{margin:4px 0 0;font-size:14px;line-height:1.5}
 .addr .ct{color:var(--acc);font-weight:500}
+.ask{background:var(--accsoft);border-radius:12px;padding:12px 14px}
+.ask p{margin:0 0 10px;font-weight:700}
 .dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
 .ph{width:112px;height:112px;border-radius:14px;overflow:hidden;border:0;padding:0;background:none;display:block}
 button.ph{cursor:zoom-in}
@@ -304,7 +306,7 @@ const LS="bac100-done",LSM="bac100-meta";
 let done={},meta={};
 try{done=clean(JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
 try{meta=cleanMeta(JSON.parse(localStorage.getItem(LSM)||"{}"))}catch(e){}
-let sel=-1,filt="all",reg="전체",q="",sort="no",here=null,me=null,phmsg="";
+let ask=-1,sel=-1,filt="all",reg="전체",q="",sort="no",here=null,me=null,phmsg="";
 const photos={};
 const isDone=m=>own(done,m[0]);
 const match=m=>(filt==="all"||(filt==="done")===isDone(m))&&(reg==="전체"||m.reg===reg)&&(!q||(m[0]+m[1]+m[3]).includes(q)||String(M.indexOf(m)+1)===q);
@@ -409,17 +411,23 @@ function render(){
   const m=M[sel],dn=isDone(m),x=meta[m[0]]||{},P=window.BAC.photo;
   d.innerHTML=`<div class="dhead"><div><h2><span class="no big">${sel+1}</span>${esc(m[0])}</h2><p class="meta">${m[2].toLocaleString()}m${here?`<br>여기서 직선 ${Math.round(km(sel)).toLocaleString()}km`:""}<br>${esc(m[3])}${x.lat!=null?"<br>핀: 내 인증사진 위치":""}</p></div>${photoBox(m,dn)}</div>
   <div class="cert"><small>어디서 인증하나요?</small><b>${esc(m[1])}</b>${NOTE[m[0]]?`<p>${esc(NOTE[m[0]])}</p>`:""}</div>
-  <div class="acts"><input type="date" id="dt" aria-label="완등 날짜" value="${esc(dn?done[m[0]]:today())}">
+  ${ask===sel&&dn?`<div class="ask" role="alertdialog" aria-label="완등 취소 확인"><p>완등을 취소할게요. 인증사진도 함께 지울까요?</p><div class="acts"><button class="btn" id="cxAll">사진도 지우기</button><button class="btn ghost" id="cxKeep">사진은 남기기</button><button class="btn ghost" id="cxNo">돌아가기</button></div></div>`:`<div class="acts"><input type="date" id="dt" aria-label="완등 날짜" value="${esc(dn?done[m[0]]:today())}">
   <button class="btn${dn?" undo":""}" id="tg">${dn?"완등 취소":"완등 표시"}</button>
-  <a class="btn ghost" href="https://map.naver.com/p/search/${encodeURIComponent(m[0].replace(/\(.*\)/,"")+" "+m[1].split(" ")[0])}" target="_blank" rel="noopener">네이버 지도</a></div>
-  ${dn?`<div class="extra">
+  <a class="btn ghost" href="https://map.naver.com/p/search/${encodeURIComponent(m[0].replace(/\(.*\)/,"")+" "+m[1].split(" ")[0])}" target="_blank" rel="noopener">네이버 지도</a></div>`}
+  ${dn&&ask!==sel?`<div class="extra">
     ${P?`<div class="acts"><label class="btn ghost">${x.photo?"사진 바꾸기":"인증사진 올리기"}<input type="file" id="phf" accept="image/*"></label>${x.photo?`<button class="btn ghost" id="phdel">사진 삭제</button>`:""}${x.lat!=null?`<button class="btn ghost" id="pinreset">핀 원래 위치로</button>`:""}</div>`:`<p class="msg">로그인하면 인증사진을 올릴 수 있어요.</p>`}
     <p class="msg" role="status">${esc(phmsg)}</p>
   </div>`:""}`;
 }
-function toggle(i,date){const m=M[i];if(isDone(m))delete done[m[0]];else done[m[0]]=date||today();save();render()}
+function toggle(i,date){
+  const m=M[i];
+  if(isDone(m)&&(meta[m[0]]||{}).photo&&window.BAC.photo){if(sel!==i)pick(i,false);ask=i;render();return}
+  if(isDone(m))delete done[m[0]];else done[m[0]]=date||today();
+  ask=-1;save();render();
+}
+function cancelDone(){if(ask<0)return;delete done[M[ask][0]];ask=-1;save();render()}
 function pick(i,zoom){
-  if(i!==sel)phmsg="";
+  if(i!==sel){phmsg="";ask=-1}
   sel=i;
   if(hasL){const ll=pos(i);
     if(zoom)map.setView(ll,Math.max(map.getZoom(),11));
@@ -491,13 +499,13 @@ async function addPhoto(file){
   }catch(e){phmsg="사진을 저장하지 못했어요. 로그인 상태와 인터넷 연결을 확인하세요.";render()}
 }
 async function delPhoto(){
-  const P=window.BAC.photo;if(!P||sel<0)return;
+  const P=window.BAC.photo;if(!P||sel<0)return false;
   const name=M[sel][0];
-  try{await P.remove(name)}catch(e){phmsg="사진을 지우지 못했어요.";render();return}
+  try{await P.remove(name)}catch(e){phmsg="사진을 지우지 못했어요.";render();return false}
   delete photos[name];
   const x={...(meta[name]||{})};delete x.photo;
   if(Object.keys(x).length)meta[name]=x;else delete meta[name];
-  phmsg="사진을 지웠어요.";saveMeta();render();
+  phmsg="사진을 지웠어요.";saveMeta();render();return true;
 }
 function resetPin(){
   if(sel<0)return;const name=M[sel][0],x={...(meta[name]||{})};delete x.lat;delete x.lon;
@@ -557,6 +565,9 @@ $("detail").addEventListener("click",e=>{
   else if(id==="phv")openViewer();
   else if(id==="phdel")delPhoto();
   else if(id==="pinreset")resetPin();
+  else if(id==="cxAll")delPhoto().then(ok=>{if(ok)cancelDone()});
+  else if(id==="cxKeep")cancelDone();
+  else if(id==="cxNo"){ask=-1;render()}
 });
 $("detail").addEventListener("change",e=>{
   if(e.target.id==="dt"&&sel>=0&&isDone(M[sel])&&okDate(e.target.value)){done[M[sel][0]]=e.target.value;save();render()}

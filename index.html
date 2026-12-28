@@ -38,7 +38,8 @@ h1{font:800 clamp(28px,5vw,44px)/1.05 "Gothic A1","Noto Sans KR",sans-serif;marg
 main{max-width:1240px;margin:0 auto;padding:20px max(3vw,12px) 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
 .mapbox{position:sticky;top:12px;align-self:start;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
 #map{height:min(78vh,760px);background:#dfe9e4}
-.leaflet-container{font:inherit}
+#.leaflet-container{font:inherit}
+.leaflet-container .leaflet-control-attribution{font-size:10px;line-height:1.35;padding:1px 6px;background:rgba(255,255,255,.75)}
 .mapmsg{padding:40px 20px;color:#14201a;text-align:center}
 .leaflet-pane svg path.pin{fill:#fff;stroke:#17402e;stroke-width:2.2px;fill-opacity:1}
 .leaflet-pane svg path.pin.done{fill:#ff5a1f;stroke:#fff}
@@ -337,7 +338,7 @@ const hasL=typeof window.L!=="undefined";
 let map=null,mk=[];
 if(hasL){
   map=L.map("map",{minZoom:6,maxZoom:18}).setView([36.2,127.8],7);
-  const topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,subdomains:"abc",attribution:'지도 데이터 &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자, SRTM | 지도 스타일 &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'});
+  const topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,subdomains:"abc",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자, SRTM | &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'});
   const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'});
   const bases={"등산 지형도":topo,"일반 지도":osm};
   if(VWORLD_KEY){
@@ -345,6 +346,7 @@ if(hasL){
     bases["브이월드 기본"]=L.tileLayer(vw("Base"),{maxZoom:19,attribution:"&copy; 국토교통부 브이월드"});
     bases["브이월드 위성"]=L.tileLayer(vw("Satellite"),{maxZoom:19,attribution:"&copy; 국토교통부 브이월드"});
   }
+  map.attributionControl.setPrefix(false);
   topo.addTo(map);
   L.control.layers(bases,null,{position:"topright"}).addTo(map);
   L.control.scale({imperial:false}).addTo(map);

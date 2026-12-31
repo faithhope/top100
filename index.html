@@ -136,7 +136,7 @@ li.done .chk span{background:var(--acc);border-color:var(--acc)}
     <div class="tools">
       <input type="search" id="q" placeholder="산 이름이나 지역 검색" aria-label="검색">
       <select id="reg" aria-label="지역"></select>
-      <select id="sort" aria-label="정렬"><option value="no">번호순</option><option value="high">높은 순</option><option value="near">가까운 순</option></select>
+      <select id="sort" aria-label="정렬"><option value="no">번호순</option><option value="high">높은 순</option><option value="near">가까운 순</option><option value="recent">완등 최근순</option><option value="first">완등한 순서</option></select>
       <div class="seg" role="group" aria-label="완등 여부">
         <button data-f="all" aria-pressed="true">전체</button><button data-f="todo" aria-pressed="false">남은 산</button><button data-f="done" aria-pressed="false">완등</button>
       </div>
@@ -404,6 +404,12 @@ function render(){
   let rows=M.map((m,i)=>[m,i]).filter(([m])=>match(m));
   if(sort==="near"&&here)rows.sort((a,b)=>km(a[1])-km(b[1]));
   else if(sort==="high")rows.sort((a,b)=>b[0][2]-a[0][2]);
+  else if(sort==="recent"||sort==="first"){
+    const key=m=>isDone(m)?(done[m[0]]?0:1):2;
+    rows.sort((a,b)=>{const ka=key(a[0]),kb=key(b[0]);if(ka!==kb)return ka-kb;
+    if(ka===0){const x=done[a[0][0]],y=done[b[0][0]];if(x!==y)return (sort==="recent"?y>x:x>y)?1:-1}
+    return a[1]-b[1]});
+}
   $("shown").textContent=`${rows.length}곳 표시 중`;
   $("colhead").textContent=here?"거리 · 높이":"높이";
   const far=i=>here?`${Math.round(km(i)).toLocaleString()}km · `:"";
@@ -579,7 +585,7 @@ $("q").addEventListener("input",e=>{q=e.target.value.trim();render()});
 $("reg").innerHTML=REGS.map(r=>`<option>${r}</option>`).join("");
 $("reg").addEventListener("change",e=>{reg=e.target.value;view();render()});
 $("sort").addEventListener("change",e=>{sort=e.target.value;if(sort==="near"&&!here){locate();return}render()});
-document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{filt=b.dataset.f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{filt=b.dataset.f;if(filt==="done"&&sort==="no"){sort="recent";$("sort").value="recent"};document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
 render();
 }
 </script>
